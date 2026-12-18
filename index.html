@@ -1227,7 +1227,7 @@
 
   window.copiarLinkVitrine = function() {
     if (!usuarioAtual) return;
-    const base = window.location.href.split('?')[0];
+    const base = window.location.href.split('?')[0].split('#')[0];
     const linkExclusivo = base + '?c=' + usuarioAtual.uid;
     navigator.clipboard.writeText(linkExclusivo).then(() => {
       alert("✅ Link exclusivo da sua vitrine copiado!\n\nEnvie este link para seus clientes ou cole no Google Sites:\n" + linkExclusivo);
