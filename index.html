@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vitrine Imobiliária — Sistema de Anúncios</title>
-  <link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1b365d">
 <link rel="apple-touch-icon" href="icon.png">
-
 <style>
   :root {
     --primary: #1b365d;
@@ -417,7 +416,6 @@
     background: #f8fafc;
     width: 45%;
   }
-
   .corretor-header {
     background: #fff;
     padding: 16px 20px;
@@ -563,6 +561,35 @@
     gap: 3px;
   }
 
+  .login-box {
+    max-width: 420px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 26px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+  .login-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .login-tabs button {
+    flex: 1;
+    padding: 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #f8fafc;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .login-tabs button.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -602,14 +629,15 @@
   <div class="brand" onclick="irParaVitrine()">
     <img id="hdr-logo" src="" alt="Logomarca">
     <div class="brand-text">
-      <h1 id="hdr-nome">Imobiliária & Corretor</h1>
-      <span id="hdr-subtitulo">CRECI • Atendimento: (43) 99999-9999</span>
+      <h1 id="hdr-nome">Vitrine Imobiliária</h1>
+      <span id="hdr-subtitulo">Atendimento Direto</span>
     </div>
   </div>
   <div class="nav-actions">
-    <button class="btn btn-light" onclick="irParaVitrine()">🏠 Vitrine Pública</button>
-    <button class="btn btn-primary" onclick="irParaPainel()">📁 Meus Imóveis (Pastas)</button>
-    <button class="btn btn-dark" onclick="abrirModalConfig()">⚙️ Personalizar Site</button>
+    <button class="btn btn-light" onclick="irParaVitrine()">🏠 Vitrine</button>
+    <button class="btn btn-primary" id="btn-nav-corretor" onclick="irParaAreaCorretor()">🔐 Área do Corretor</button>
+    <button class="btn btn-dark" id="btn-nav-config" style="display:none;" onclick="abrirModalConfig()">⚙️ Personalizar Site</button>
+    <button class="btn btn-danger" id="btn-nav-sair" style="display:none;" onclick="sairConta()">Sair</button>
   </div>
 </header>
 
@@ -644,8 +672,7 @@
   </div>
   <div class="container">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-      <strong id="contador-imoveis" style="color:var(--primary);">0 imóveis disponíveis</strong>
-      <button class="btn btn-primary btn-sm" onclick="novoImovel()">+ Cadastrar Novo Imóvel</button>
+      <strong id="contador-imoveis" style="color:var(--primary);">Carregando imóveis...</strong>
     </div>
     <div class="grid-imoveis" id="lista-vitrine"></div>
   </div>
@@ -656,7 +683,7 @@
     <div class="detail-box">
       <div class="detail-top-bar">
         <button class="btn btn-dark" onclick="irParaVitrine()">← Voltar para outros anúncios</button>
-        <button class="btn btn-primary btn-sm" id="btn-detalhe-editar">✏️ Editar este anúncio</button>
+        <button class="btn btn-primary btn-sm" id="btn-detalhe-editar" style="display:none;">✏️ Editar este anúncio</button>
       </div>
       <div class="detail-hero-grid">
         <div>
@@ -670,13 +697,13 @@
         </div>
         <div class="detail-summary-panel">
           <div>
-            <span class="badge-tipo" style="position:static; display:inline-block; margin-bottom:8px;" id="det-badge-tipo">TERRENO / LOTE — VENDA</span>
+            <span class="badge-tipo" style="position:static; display:inline-block; margin-bottom:8px;" id="det-badge-tipo">IMÓVEL</span>
             <h2 id="det-titulo">Título do Imóvel</h2>
-            <p style="margin:6px 0; color:#cbd5e1; font-size:14px;" id="det-endereco-resumo">Endereço / Bairro / Cidade</p>
+            <p style="margin:6px 0; color:#cbd5e1; font-size:14px;" id="det-endereco-resumo">Endereço</p>
           </div>
           <div>
             <div class="detail-price-tag">
-              <small id="det-cod-label">Código: COD-001</small>
+              <small id="det-cod-label">Código</small>
               <strong id="det-valor">R$ 0,00</strong>
             </div>
             <a id="det-btn-whats" href="#" target="_blank" class="btn btn-success" style="width:100%; justify-content:center; padding:12px; font-size:15px;">
@@ -700,17 +727,41 @@
   </div>
 </section>
 
+<section id="view-login" class="view-section">
+  <div class="container">
+    <div class="login-box">
+      <h2 style="margin-top:0; color:var(--primary); text-align:center;">🔐 Acesso do Corretor</h2>
+      <p style="font-size:13px; color:var(--muted); text-align:center;">Entre com sua senha para gerenciar seus anúncios na nuvem.</p>
+      <div class="login-tabs">
+        <button type="button" id="tab-login-entrar" class="active" onclick="setModoAuth('login')">Entrar</button>
+        <button type="button" id="tab-login-criar" onclick="setModoAuth('criar')">Criar Conta</button>
+      </div>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="auth-email" placeholder="seuemail@exemplo.com">
+      </div>
+      <div class="form-group">
+        <label>Senha (mínimo 6 caracteres)</label>
+        <input type="password" id="auth-senha" placeholder="••••••">
+      </div>
+      <button type="button" class="btn btn-success" style="width:100%; justify-content:center; padding:11px; font-size:14px;" id="btn-auth-submit" onclick="executarAuth()">Entrar no Painel</button>
+      <button type="button" class="btn btn-light" style="width:100%; justify-content:center; margin-top:8px;" onclick="irParaVitrine()">← Voltar para a Vitrine</button>
+    </div>
+  </div>
+</section>
+
 <section id="view-painel" class="view-section">
   <div class="container">
     <div class="corretor-header">
       <div>
-        <h2 style="margin:0; font-size:18px; color:var(--primary);">📁 Pastas de Imóveis Cadastrados</h2>
-        <small style="color:var(--muted);">Gerencie seus anúncios e salve seu arquivo de backup (.JSON) para segurança.</small>
+        <h2 style="margin:0; font-size:18px; color:var(--primary);">📁 Minhas Pastas de Imóveis</h2>
+        <small style="color:var(--muted);" id="painel-user-email">Conectado</small>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button class="btn btn-success" onclick="novoImovel()">+ Nova Pasta de Imóvel</button>
-        <button class="btn btn-primary" onclick="exportarBackupJSON()">💾 Salvar Backup (.JSON)</button>
-        <button class="btn btn-dark" onclick="document.getElementById('input-import-json').click()">📂 Abrir Backup (.JSON)</button>
+        <button class="btn btn-success" onclick="novoImovel()">+ Nova Pasta</button>
+        <button class="btn btn-primary" onclick="copiarLinkVitrine()">🔗 Copiar Link da Minha Vitrine</button>
+        <button class="btn btn-dark" onclick="exportarBackupJSON()">💾 Backup (.JSON)</button>
+        <button class="btn btn-dark" onclick="document.getElementById('input-import-json').click()">📂 Importar (.JSON)</button>
         <input type="file" id="input-import-json" accept=".json" style="display:none" onchange="importarBackupJSON(event)">
       </div>
     </div>
@@ -724,7 +775,7 @@
       <strong style="color:var(--primary); font-size:15px;" id="editor-titulo-modo">📝 Editando Pasta do Imóvel</strong>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-dark" onclick="irParaPainel()">Cancelar / Voltar</button>
-        <button class="btn btn-success" onclick="salvarImovelAtual()">✅ Salvar Imóvel na Vitrine</button>
+        <button class="btn btn-success" id="btn-salvar-imovel" onclick="salvarImovelAtual()">✅ Salvar na Nuvem</button>
       </div>
     </div>
 
@@ -909,8 +960,8 @@
 
 <div class="modal-backdrop" id="modal-config">
   <div class="modal-card">
-    <h3 style="margin-top:0; color:var(--primary);">⚙️ Personalizar Aparência do Site</h3>
-    <p style="font-size:12.5px; color:var(--muted);">Altere a logomarca, a foto de fundo da página inicial e seus dados de contato. Tudo é salvo junto no seu backup JSON.</p>
+    <h3 style="margin-top:0; color:var(--primary);">⚙️ Personalizar Minha Vitrine</h3>
+    <p style="font-size:12.5px; color:var(--muted);">Sua logomarca, foto de fundo e contatos ficam salvos na nuvem vinculados à sua senha.</p>
 
     <div class="form-group">
       <label>Nome da Imobiliária ou Corretor</label>
@@ -947,130 +998,230 @@
 
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
       <button class="btn btn-dark" onclick="fecharModalConfig()">Cancelar</button>
-      <button class="btn btn-success" onclick="salvarConfiguracoes()">💾 Aplicar e Salvar</button>
+      <button class="btn btn-success" id="btn-salvar-cfg" onclick="salvarConfiguracoes()">💾 Salvar na Nuvem</button>
     </div>
   </div>
 </div>
 
-<script>
-  const STORAGE_KEY = 'vitrine_imobiliaria_v1';
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://gstatic.com";
+  import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, query, where } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD1tn-Yar0N8CkUUyGiP-xiAVAc6IZdHos",
+    authDomain: "https://firebaseapp.com",
+    projectId: "gestao-servicos-8c702",
+    storageBucket: "gestao-servicos-8c702.firebasestorage.app",
+    messagingSenderId: "1057804545721",
+    appId: "1:1057804545721:web:143524d60537617c15b568"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
   const PLACEHOLDER_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='600' height='400'><rect width='100%' height='100%' fill='%23cbd5e1'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='22' fill='%23475569'>Sem Foto Cadastrada</text></svg>";
   const DEFAULT_BANNER = "https://unsplash.com";
 
-  let appData = {
-    config: {
-      nome: "Portal Imobiliário",
-      creci: "CRECI • Atendimento Direto",
-      whats: "43999999999",
-      heroTitulo: "Encontre o imóvel ideal para você",
-      logo: "",
-      banner: DEFAULT_BANNER
-    },
-    imoveis: []
+  let usuarioAtual = null;
+  let modoAuth = 'login';
+  let vitrineOwnerId = new URLSearchParams(window.location.search).get('c') || '';
+  let configAtual = {
+    nome: "Vitrine Imobiliária",
+    creci: "Atendimento Direto",
+    whats: "",
+    heroTitulo: "Encontre o imóvel ideal para você",
+    logo: "",
+    banner: DEFAULT_BANNER
   };
-
+  let imoveisLista = [];
   let editandoId = null;
   let fotosTemp = [];
   let carrosselFotos = [];
   let carrosselIdx = 0;
 
-    window.onload = () => {
-    carregarDoLocalStorage();
-    aplicarConfigVisual();
-    renderizarVitrine();
-  };
+  onAuthStateChanged(auth, async (user) => {
+    usuarioAtual = user;
+    const btnCorretor = document.getElementById('btn-nav-corretor');
+    const btnConfig = document.getElementById('btn-nav-config');
+    const btnSair = document.getElementById('btn-nav-sair');
 
-  function carregarDoLocalStorage() {
+    if (user) {
+      btnCorretor.textContent = "📁 Minhas Pastas";
+      btnConfig.style.display = "inline-flex";
+      btnSair.style.display = "inline-flex";
+      document.getElementById('painel-user-email').textContent = `Conectado: ${user.email}`;
+      if (!vitrineOwnerId) vitrineOwnerId = user.uid;
+    } else {
+      btnCorretor.textContent = "🔐 Área do Corretor";
+      btnConfig.style.display = "none";
+      btnSair.style.display = "none";
+    }
+    await carregarVitrineNuvem();
+  });
+
+  async function carregarVitrineNuvem() {
+    const alvoId = vitrineOwnerId || (usuarioAtual ? usuarioAtual.uid : '');
+    if (!alvoId) {
+      document.getElementById('contador-imoveis').textContent = "Acesse sua conta ou abra o link exclusivo de um corretor.";
+      document.getElementById('lista-vitrine').innerHTML = "";
+      return;
+    }
+
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed.config) appData.config = { ...appData.config, ...parsed.config };
-        if (Array.isArray(parsed.imoveis)) appData.imoveis = parsed.imoveis;
+      const snapCfg = await getDoc(doc(db, "perfis_corretores", alvoId));
+      if (snapCfg.exists()) {
+        configAtual = { ...configAtual, ...snapCfg.data() };
       }
-    } catch (e) {
-      console.error("Erro ao ler dados locais:", e);
+      aplicarConfigVisual();
+
+      const q = query(collection(db, "imoveis_vitrine"), where("ownerId", "==", alvoId));
+      const snapImoveis = await getDocs(q);
+      imoveisLista = [];
+      snapImoveis.forEach(d => {
+        imoveisLista.push({ docId: d.id, ...d.data() });
+      });
+      imoveisLista.sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
+
+      renderizarVitrine();
+      if (usuarioAtual) renderizarPastas();
+    } catch (err) {
+      console.error("Erro ao carregar nuvem:", err);
+      document.getElementById('contador-imoveis').textContent = "Erro ao conectar com o banco de dados.";
     }
   }
-
-  function salvarNoLocalStorage() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-    } catch (e) {
-      alert("Atenção: Limite de memória do navegador atingido pelas fotos. Clique em 'Salvar Backup (.JSON)' para garantir seus registros!");
-    }
-  }
-
-  function mostrarTela(idTela) {
+  window.mostrarTela = function(idTela) {
     document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
     document.getElementById(idTela).classList.add('active');
     window.scrollTo(0, 0);
-  }
+  };
 
-  function irParaVitrine() {
+  window.irParaVitrine = function() {
     renderizarVitrine();
     mostrarTela('view-vitrine');
-  }
+  };
 
-  function irParaPainel() {
+  window.irParaAreaCorretor = function() {
+    if (usuarioAtual) {
+      renderizarPastas();
+      mostrarTela('view-painel');
+    } else {
+      mostrarTela('view-login');
+    }
+  };
+
+  window.irParaPainel = function() {
     renderizarPastas();
     mostrarTela('view-painel');
-  }
+  };
+
+  window.setModoAuth = function(modo) {
+    modoAuth = modo;
+    document.getElementById('tab-login-entrar').classList.toggle('active', modo === 'login');
+    document.getElementById('tab-login-criar').classList.toggle('active', modo === 'criar');
+    document.getElementById('btn-auth-submit').textContent = modo === 'login' ? 'Entrar no Painel' : 'Criar Conta e Entrar';
+  };
+
+  window.executarAuth = async function() {
+    const email = document.getElementById('auth-email').value.trim();
+    const senha = document.getElementById('auth-senha').value.trim();
+    if (!email || senha.length < 6) {
+      alert("Preencha um e-mail válido e uma senha com pelo menos 6 caracteres.");
+      return;
+    }
+    try {
+      if (modoAuth === 'login') {
+        await signInWithEmailAndPassword(auth, email, senha);
+      } else {
+        await createUserWithEmailAndPassword(auth, email, senha);
+      }
+      mostrarTela('view-painel');
+    } catch (err) {
+      alert("Erro de acesso: " + err.message);
+    }
+  };
+
+  window.sairConta = async function() {
+    await signOut(auth);
+    irParaVitrine();
+  };
+
+  window.copiarLinkVitrine = function() {
+    if (!usuarioAtual) return;
+    const base = window.location.href.split('?')[0];
+    const linkExclusivo = base + '?c=' + usuarioAtual.uid;
+    navigator.clipboard.writeText(linkExclusivo).then(() => {
+      alert("✅ Link exclusivo da sua vitrine copiado!\n\nEnvie este link para seus clientes ou cole no Google Sites:\n" + linkExclusivo);
+    }).catch(() => {
+      prompt("Copie o link exclusivo da sua vitrine abaixo:", linkExclusivo);
+    });
+  };
 
   function aplicarConfigVisual() {
-    const c = appData.config;
-    document.getElementById('hdr-nome').textContent = c.nome || "Portal Imobiliário";
-    document.getElementById('hdr-subtitulo').textContent = `${c.creci || ''} ${c.whats ? '• WhatsApp: ' + c.whats : ''}`;
-    document.getElementById('hero-titulo').textContent = c.heroTitulo || "Encontre o imóvel ideal para você";
+    document.getElementById('hdr-nome').textContent = configAtual.nome || "Vitrine Imobiliária";
+    document.getElementById('hdr-subtitulo').textContent = `${configAtual.creci || ''} ${configAtual.whats ? '• WhatsApp: ' + configAtual.whats : ''}`;
+    document.getElementById('hero-titulo').textContent = configAtual.heroTitulo || "Encontre o imóvel ideal para você";
 
     const logoEl = document.getElementById('hdr-logo');
-    if (c.logo) {
-      logoEl.src = c.logo;
+    if (configAtual.logo) {
+      logoEl.src = configAtual.logo;
       logoEl.style.display = 'block';
     } else {
       logoEl.style.display = 'none';
     }
-
-    const bannerEl = document.getElementById('hero-banner');
-    bannerEl.style.backgroundImage = `url('${c.banner || DEFAULT_BANNER}')`;
+    document.getElementById('hero-banner').style.backgroundImage = `url('${configAtual.banner || DEFAULT_BANNER}')`;
   }
 
-  function abrirModalConfig() {
-    const c = appData.config;
-    document.getElementById('cfg-nome').value = c.nome || '';
-    document.getElementById('cfg-creci').value = c.creci || '';
-    document.getElementById('cfg-whats').value = c.whats || '';
-    document.getElementById('cfg-hero-titulo').value = c.heroTitulo || '';
+  window.abrirModalConfig = function() {
+    document.getElementById('cfg-nome').value = configAtual.nome || '';
+    document.getElementById('cfg-creci').value = configAtual.creci || '';
+    document.getElementById('cfg-whats').value = configAtual.whats || '';
+    document.getElementById('cfg-hero-titulo').value = configAtual.heroTitulo || '';
     document.getElementById('modal-config').classList.add('open');
-  }
+  };
 
-  function fecharModalConfig() {
+  window.fecharModalConfig = function() {
     document.getElementById('modal-config').classList.remove('open');
-  }
+  };
 
-  function alterarImagemConfig(event, campo) {
+  window.alterarImagemConfig = function(event, campo) {
     const file = event.target.files[0];
     if (!file) return;
-    comprimirImagem(file, 1200, 0.8, (base64) => {
-      appData.config[campo] = base64;
+    comprimirImagem(file, 1000, 0.75, (base64) => {
+      configAtual[campo] = base64;
       aplicarConfigVisual();
     });
-  }
+  };
 
-  function removerImagemConfig(campo) {
-    appData.config[campo] = campo === 'banner' ? DEFAULT_BANNER : '';
+  window.removerImagemConfig = function(campo) {
+    configAtual[campo] = campo === 'banner' ? DEFAULT_BANNER : '';
     aplicarConfigVisual();
-  }
+  };
 
-  function salvarConfiguracoes() {
-    appData.config.nome = document.getElementById('cfg-nome').value.trim() || "Portal Imobiliário";
-    appData.config.creci = document.getElementById('cfg-creci').value.trim();
-    appData.config.whats = document.getElementById('cfg-whats').value.trim();
-    appData.config.heroTitulo = document.getElementById('cfg-hero-titulo').value.trim();
-    salvarNoLocalStorage();
-    aplicarConfigVisual();
-    fecharModalConfig();
-  }
+  window.salvarConfiguracoes = async function() {
+    if (!usuarioAtual) return;
+    const btn = document.getElementById('btn-salvar-cfg');
+    btn.textContent = "Salvando...";
+    btn.disabled = true;
+
+    configAtual.nome = document.getElementById('cfg-nome').value.trim() || "Vitrine Imobiliária";
+    configAtual.creci = document.getElementById('cfg-creci').value.trim();
+    configAtual.whats = document.getElementById('cfg-whats').value.trim();
+    configAtual.heroTitulo = document.getElementById('cfg-hero-titulo').value.trim();
+
+    try {
+      await setDoc(doc(db, "perfis_corretores", usuarioAtual.uid), configAtual);
+      aplicarConfigVisual();
+      fecharModalConfig();
+      alert("✅ Aparência salva na nuvem!");
+    } catch (err) {
+      alert("Erro ao salvar configurações: " + err.message);
+    } finally {
+      btn.textContent = "💾 Salvar na Nuvem";
+      btn.disabled = false;
+    }
+  };
 
   function comprimirImagem(file, maxWidth, quality, callback) {
     const reader = new FileReader();
@@ -1100,12 +1251,12 @@
     return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
-  function renderizarVitrine() {
+  window.renderizarVitrine = function() {
     const fFin = document.getElementById('filtro-finalidade').value;
     const fTipo = document.getElementById('filtro-tipo').value;
     const fBusca = document.getElementById('filtro-busca').value.toLowerCase().trim();
 
-    const filtrados = appData.imoveis.filter(im => {
+    const filtrados = imoveisLista.filter(im => {
       if (fFin && im.finalidade !== fFin) return false;
       if (fTipo && im.tipo !== fTipo) return false;
       if (fBusca) {
@@ -1120,7 +1271,7 @@
     grid.innerHTML = '';
 
     if (filtrados.length === 0) {
-      grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:40px; background:#fff; border-radius:8px;">Nenhum imóvel encontrado com esses filtros.</p>`;
+      grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:40px; background:#fff; border-radius:8px;">Nenhum imóvel disponível nesta vitrine no momento.</p>`;
       return;
     }
 
@@ -1134,7 +1285,7 @@
 
       const card = document.createElement('div');
       card.className = 'imovel-card';
-      card.onclick = () => abrirDetalhesImovel(im.id);
+      card.onclick = () => abrirDetalhesImovel(im.docId);
       card.innerHTML = `
         <div class="card-img-wrap">
           <img src="${capa}" alt="${im.titulo}">
@@ -1156,10 +1307,10 @@
       `;
       grid.appendChild(card);
     });
-  }
+  };
 
-  function abrirDetalhesImovel(id) {
-    const im = appData.imoveis.find(x => x.id === id);
+  window.abrirDetalhesImovel = function(docId) {
+    const im = imoveisLista.find(x => x.docId === docId);
     if (!im) return;
 
     carrosselFotos = (im.fotos && im.fotos.length > 0) ? im.fotos : [PLACEHOLDER_IMG];
@@ -1168,15 +1319,13 @@
     document.getElementById('det-badge-tipo').textContent = `${im.tipo} — ${im.finalidade} (${im.status})`;
     document.getElementById('det-titulo').textContent = im.titulo;
     document.getElementById('det-endereco-resumo').textContent = `📍 ${[im.endereco, im.bairro, im.cidade].filter(Boolean).join(' — ')}`;
-    document.getElementById('det-cod-label').textContent = `Código: ${im.codigo || 'N/I'} • Corretor: ${im.corretor || appData.config.nome}`;
-
+    document.getElementById('det-cod-label').textContent = `Código: ${im.codigo || 'N/I'} • Corretor: ${im.corretor || configAtual.nome}`;
     document.getElementById('det-valor').textContent = formatarMoeda(im.valor);
     document.getElementById('det-descricao').textContent = im.descricao || 'Sem descrição adicional.';
 
-    const tel = (im.telefone || appData.config.whats || '').replace(/\D/g, '');
-    const msg = encodeURIComponent(`Olá! Vi o anúncio "${im.titulo}" (Ref: ${im.codigo || im.id}) e gostaria de mais informações.`);
+    const tel = (im.telefone || configAtual.whats || '').replace(/\D/g, '');
+    const msg = encodeURIComponent(`Olá! Vi o anúncio "${im.titulo}" (Ref: ${im.codigo || im.docId}) e gostaria de mais informações.`);
     document.getElementById('det-btn-whats').href = tel ? 'https://' + 'wa.me/55' + tel + '?text=' + msg : '#';
-
 
     let itensBarra = [];
     if (im.areaTerreno) itensBarra.push(`<strong>Área Total/Terreno:</strong> ${im.areaTerreno}`);
@@ -1196,15 +1345,21 @@
       ['Área Construída', im.areaConstruida || '—'],
       ['Medidas / Confrontações', im.medidas || '—'],
       ['Divisão Interna', `${im.quartos || 0} Quartos, ${im.suites || 0} Suítes, ${im.banheiros || 0} Banheiros, ${im.vagas || 0} Vagas`],
-      ['Contato', `${im.corretor || appData.config.nome} ${im.telefone ? '— ' + im.telefone : ''}`]
+      ['Contato', `${im.corretor || configAtual.nome} ${im.telefone ? '— ' + im.telefone : ''}`]
     ];
     document.getElementById('det-tabela-dimensoes').innerHTML = linhas.map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('');
 
-    document.getElementById('btn-detalhe-editar').onclick = () => editarImovel(im.id);
+    const btnEdit = document.getElementById('btn-detalhe-editar');
+    if (usuarioAtual && usuarioAtual.uid === im.ownerId) {
+      btnEdit.style.display = 'inline-flex';
+      btnEdit.onclick = () => editarImovel(im.docId);
+    } else {
+      btnEdit.style.display = 'none';
+    }
 
     atualizarCarrosselUI();
     mostrarTela('view-detalhes');
-  }
+  };
 
   function atualizarCarrosselUI() {
     document.getElementById('det-foto-principal').src = carrosselFotos[carrosselIdx];
@@ -1224,22 +1379,23 @@
     });
   }
 
-  function mudarFotoCarrossel(delta) {
+  window.mudarFotoCarrossel = function(delta) {
     if (carrosselFotos.length <= 1) return;
     carrosselIdx = (carrosselIdx + delta + carrosselFotos.length) % carrosselFotos.length;
     atualizarCarrosselUI();
-  }
+  };
 
   function renderizarPastas() {
     const lista = document.getElementById('lista-pastas');
     lista.innerHTML = '';
 
-    if (appData.imoveis.length === 0) {
-      lista.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:30px; background:#fff; border-radius:8px;">Nenhuma pasta criada ainda. Clique em <strong>"+ Nova Pasta de Imóvel"</strong> para começar.</p>`;
+    const meusImoveis = imoveisLista.filter(im => usuarioAtual && im.ownerId === usuarioAtual.uid);
+    if (meusImoveis.length === 0) {
+      lista.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:30px; background:#fff; border-radius:8px;">Você ainda não tem pastas salvas na nuvem. Clique em <strong>"+ Nova Pasta"</strong> para cadastrar.</p>`;
       return;
     }
 
-    appData.imoveis.forEach(im => {
+    meusImoveis.forEach(im => {
       const capa = (im.fotos && im.fotos.length > 0) ? im.fotos[0] : PLACEHOLDER_IMG;
       const div = document.createElement('div');
       div.className = 'folder-card';
@@ -1253,20 +1409,20 @@
           </div>
         </div>
         <div class="folder-actions">
-          <button class="btn btn-primary btn-sm" onclick="editarImovel(${im.id})">✏️ Editar</button>
-          <button class="btn btn-dark btn-sm" onclick="abrirDetalhesImovel(${im.id})">👁️ Ver</button>
-          <button class="btn btn-danger btn-sm" onclick="excluirImovel(${im.id})">🗑️ Excluir</button>
+          <button class="btn btn-primary btn-sm" onclick="editarImovel('${im.docId}')">✏️ Editar</button>
+          <button class="btn btn-dark btn-sm" onclick="abrirDetalhesImovel('${im.docId}')">👁️ Ver</button>
+          <button class="btn btn-danger btn-sm" onclick="excluirImovel('${im.docId}')">🗑️ Excluir</button>
         </div>
       `;
       lista.appendChild(div);
     });
   }
 
-  function novoImovel() {
+  window.novoImovel = function() {
     editandoId = null;
     fotosTemp = [];
     document.getElementById('editor-titulo-modo').textContent = "📁 Nova Pasta de Imóvel";
-    document.getElementById('ed-codigo').value = `COD ${String(appData.imoveis.length + 1).padStart(2, '0')}`;
+    document.getElementById('ed-codigo').value = `COD ${String(imoveisLista.length + 1).padStart(2, '0')}`;
     document.getElementById('ed-finalidade').value = "Venda";
     document.getElementById('ed-tipo').value = "Casa";
     document.getElementById('ed-valor').value = "";
@@ -1283,19 +1439,18 @@
     document.getElementById('ed-banheiros').value = "";
     document.getElementById('ed-vagas').value = "";
     document.getElementById('ed-descricao').value = "";
-    document.getElementById('ed-corretor').value = appData.config.nome || "";
-    document.getElementById('ed-telefone').value = appData.config.whats || "";
+    document.getElementById('ed-corretor').value = configAtual.nome || "";
+    document.getElementById('ed-telefone').value = configAtual.whats || "";
 
     renderizarFotosEditor();
     atualizarPreviewEditor();
     mostrarTela('view-editor');
-  }
-
-  function editarImovel(id) {
-    const im = appData.imoveis.find(x => x.id === id);
+  };
+  window.editarImovel = function(docId) {
+    const im = imoveisLista.find(x => x.docId === docId);
     if (!im) return;
 
-    editandoId = id;
+    editandoId = docId;
     fotosTemp = [...(im.fotos || [])];
     document.getElementById('editor-titulo-modo').textContent = `✏️ Editando Pasta: ${im.codigo || im.titulo}`;
     document.getElementById('ed-codigo').value = im.codigo || "";
@@ -1321,29 +1476,35 @@
     renderizarFotosEditor();
     atualizarPreviewEditor();
     mostrarTela('view-editor');
-  }
+  };
 
-  function excluirImovel(id) {
-    const im = appData.imoveis.find(x => x.id === id);
+  window.excluirImovel = async function(docId) {
+    const im = imoveisLista.find(x => x.docId === docId);
     if (!im) return;
-    if (!confirm(`⚠️ ATENÇÃO: Tem certeza que deseja EXCLUIR permanentemente a pasta "${im.titulo}"? Esta ação não pode ser desfeita.`)) return;
+    if (!confirm(`⚠️ ATENÇÃO: Tem certeza que deseja EXCLUIR permanentemente a pasta "${im.titulo}" da nuvem?`)) return;
 
-    appData.imoveis = appData.imoveis.filter(x => x.id !== id);
-    salvarNoLocalStorage();
-    renderizarPastas();
-  }
+    try {
+      await deleteDoc(doc(db, "imoveis_vitrine", docId));
+      await carregarVitrineNuvem();
+    } catch (err) {
+      alert("Erro ao excluir: " + err.message);
+    }
+  };
 
-  function carregarFotosEditor(event) {
+  window.carregarFotosEditor = function(event) {
     const files = Array.from(event.target.files);
-    files.forEach(file => {
-      comprimirImagem(file, 900, 0.78, (base64) => {
+    if (fotosTemp.length + files.length > 8) {
+      alert("Para manter o carregamento rápido na nuvem, adicione no máximo 8 fotos por imóvel.");
+    }
+    files.slice(0, 8 - fotosTemp.length).forEach(file => {
+      comprimirImagem(file, 750, 0.72, (base64) => {
         fotosTemp.push(base64);
         renderizarFotosEditor();
         atualizarPreviewEditor();
       });
     });
     event.target.value = '';
-  }
+  };
 
   function renderizarFotosEditor() {
     const box = document.getElementById('ed-lista-fotos');
@@ -1362,21 +1523,21 @@
     });
   }
 
-  function definirCapa(idx) {
+  window.definirCapa = function(idx) {
     if (idx === 0) return;
     const [escolhida] = fotosTemp.splice(idx, 1);
     fotosTemp.unshift(escolhida);
     renderizarFotosEditor();
     atualizarPreviewEditor();
-  }
+  };
 
-  function removerFotoEditor(idx) {
+  window.removerFotoEditor = function(idx) {
     fotosTemp.splice(idx, 1);
     renderizarFotosEditor();
     atualizarPreviewEditor();
-  }
+  };
 
-  function atualizarPreviewEditor() {
+  window.atualizarPreviewEditor = function() {
     const get = id => document.getElementById(id).value.trim();
 
     const tipo = get('ed-tipo') || 'IMÓVEL';
@@ -1411,14 +1572,21 @@
     document.getElementById('pv-det-valor').textContent = formatarMoeda(valor);
     document.getElementById('pv-det-dims').textContent = `Terreno: ${areaT || '—'} | Construída: ${areaC || '—'} | Medidas: ${med || '—'}`;
     document.getElementById('pv-det-desc').textContent = desc;
-  }
+  };
 
-  function salvarImovelAtual() {
+  window.salvarImovelAtual = async function() {
+    if (!usuarioAtual) return;
+    const btn = document.getElementById('btn-salvar-imovel');
+    btn.textContent = "Salvando...";
+    btn.disabled = true;
+
     const get = id => document.getElementById(id).value.trim();
     const titulo = get('ed-titulo') || `${get('ed-tipo')} para ${get('ed-finalidade')}`;
+    const docId = editandoId || ('imovel_' + Date.now());
 
     const registro = {
-      id: editandoId || Date.now(),
+      ownerId: usuarioAtual.uid,
+      criadoEm: editandoId ? (imoveisLista.find(x => x.docId === editandoId)?.criadoEm || Date.now()) : Date.now(),
       codigo: get('ed-codigo'),
       finalidade: get('ed-finalidade'),
       tipo: get('ed-tipo'),
@@ -1441,19 +1609,20 @@
       fotos: [...fotosTemp]
     };
 
-    if (editandoId) {
-      const idx = appData.imoveis.findIndex(x => x.id === editandoId);
-      if (idx !== -1) appData.imoveis[idx] = registro;
-    } else {
-      appData.imoveis.unshift(registro);
+    try {
+      await setDoc(doc(db, "imoveis_vitrine", docId), registro);
+      await carregarVitrineNuvem();
+      alert("✅ Imóvel salvo na nuvem com sucesso!");
+      irParaPainel();
+    } catch (err) {
+      alert("Erro ao salvar na nuvem (verifique se as fotos não excedem 1 MB no total): " + err.message);
+    } finally {
+      btn.textContent = "✅ Salvar na Nuvem";
+      btn.disabled = false;
     }
+  };
 
-    salvarNoLocalStorage();
-    alert("✅ Imóvel salvo com sucesso!");
-    irParaPainel();
-  }
-
-  function alternarAbaMobile(aba) {
+  window.alternarAbaMobile = function(aba) {
     const formCol = document.getElementById('col-form');
     const prevCol = document.getElementById('col-prev');
     const btnForm = document.getElementById('tab-btn-form');
@@ -1471,42 +1640,54 @@
       btnPrev.classList.add('active-tab');
       btnForm.classList.remove('active-tab');
     }
-  }
+  };
 
-  function exportarBackupJSON() {
-    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+  window.exportarBackupJSON = function() {
+    const payload = { config: configAtual, imoveis: imoveisLista };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     const dataStr = new Date().toISOString().split('T')[0];
-    a.download = `Vitrine_Imoveis_Backup_${dataStr}.json`;
+    a.download = `Vitrine_Nuvem_Backup_${dataStr}.json`;
     a.click();
-  }
+  };
 
-  function importarBackupJSON(event) {
+  window.importarBackupJSON = async function(event) {
+    if (!usuarioAtual) return;
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       try {
         const imported = JSON.parse(e.target.result);
         if (!imported.imoveis || !Array.isArray(imported.imoveis)) {
           alert("Arquivo JSON inválido.");
           return;
         }
-        if (confirm(`Deseja carregar este backup com ${imported.imoveis.length} imóvel(is)? Os dados atuais na tela serão substituídos pelos do arquivo.`)) {
-          appData = imported;
-          salvarNoLocalStorage();
-          aplicarConfigVisual();
-          renderizarPastas();
-          alert("✅ Backup carregado com sucesso!");
+        if (confirm(`Deseja enviar ${imported.imoveis.length} imóvel(is) deste backup para a sua conta na nuvem?`)) {
+          if (imported.config) {
+            configAtual = { ...configAtual, ...imported.config };
+            await setDoc(doc(db, "perfis_corretores", usuarioAtual.uid), configAtual);
+          }
+          for (let i = 0; i < imported.imoveis.length; i++) {
+            const item = imported.imoveis[i];
+            const idDoc = 'imovel_' + (Date.now() + i);
+            await setDoc(doc(db, "imoveis_vitrine", idDoc), {
+              ...item,
+              ownerId: usuarioAtual.uid,
+              criadoEm: Date.now() + i
+            });
+          }
+          await carregarVitrineNuvem();
+          alert("✅ Backup importado e salvo na nuvem!");
         }
       } catch (err) {
-        alert("Erro ao ler o arquivo JSON.");
+        alert("Erro ao importar backup: " + err.message);
       }
     };
     reader.readAsText(file);
     event.target.value = '';
-  }
+  };
 </script>
 </body>
 </html>
