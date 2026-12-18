@@ -699,21 +699,23 @@
 <section id="view-vitrine" class="view-section active">
   <div class="hero-banner" id="hero-banner">
     <div class="hero-overlay"></div>
+    
     <div class="hero-content">
       <h2 id="hero-titulo">Encontre o imóvel ideal para você</h2>
       <p id="hero-subtitulo">Casas, lotes, apartamentos, chácaras e fazendas com atendimento direto.</p>
-      
-      
-      carregarVitrineNuvem()     
+
+      <div class="filter-bar">
         <select id="filtro-finalidade" onchange="renderizarVitrine()">
           <option value="">Todas as Finalidades</option>
           <option value="Venda">Venda</option>
           <option value="Aluguel">Aluguel / Locação</option>
           <option value="Arrendamento">Arrendamento</option>
         </select>
+
         <select id="filtro-cidade" onchange="renderizarVitrine()">
           <option value="">Todas as Cidades</option>
         </select>
+
         <select id="filtro-tipo" onchange="renderizarVitrine()">
           <option value="">Todos os Tipos</option>
           <option value="Casa">Casa</option>
@@ -725,6 +727,7 @@
           <option value="Loja / Comercial">Loja / Comercial</option>
           <option value="Barracão / Galpão">Barracão / Galpão</option>
         </select>
+
         <input type="text" id="filtro-busca" placeholder="Buscar por bairro, cidade, código..." oninput="renderizarVitrine()">
         <button class="btn btn-success" onclick="renderizarVitrine()">🔍 Filtrar</button>
       </div>
@@ -1141,6 +1144,7 @@
 
   async function carregarVitrineNuvem() {
     const alvoId = vitrineOwnerId || (usuarioAtual ? usuarioAtual.uid : '');
+    
     if (!alvoId) {
       document.getElementById('contador-imoveis').textContent = "Acesse sua conta ou abra o link exclusivo de um corretor.";
       document.getElementById('lista-vitrine').innerHTML = "";
@@ -1161,15 +1165,8 @@
         imoveisLista.push({ docId: d.id, ...d.data() });
       });
       imoveisLista.sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
-  function atualizarFiltroCidades() {
-    const sel = document.getElementById('filtro-cidade');
-    if (!sel) return;
-    const valorAtual = sel.value;
-    const cidadesUnicas = [...new Set(imoveisLista.map(im => (im.cidade || '').trim()).filter(Boolean))].sort();
-    sel.innerHTML = '<option value="">Todas as Cidades</option>' +
-      cidadesUnicas.map(c => `<option value="${c}">${c}</option>`).join('');
-    if (cidadesUnicas.includes(valorAtual)) sel.value = valorAtual;
-  }
+
+      atualizarFiltroCidades();
       renderizarVitrine();
       if (imovelInicialId) {
         const alvoImovel = imovelInicialId;
@@ -1182,6 +1179,17 @@
       document.getElementById('contador-imoveis').textContent = "Erro ao conectar com o banco de dados.";
     }
   }
+
+  function atualizarFiltroCidades() {
+    const sel = document.getElementById('filtro-cidade');
+    if (!sel) return;
+    const valorAtual = sel.value;
+    const cidadesUnicas = [...new Set(imoveisLista.map(im => (im.cidade || '').trim()).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="">Todas as Cidades</option>' +
+      cidadesUnicas.map(c => `<option value="${c}">${c}</option>`).join('');
+    if (cidadesUnicas.includes(valorAtual)) sel.value = valorAtual;
+  }
+
   window.mostrarTela = function(idTela) {
     document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
     document.getElementById(idTela).classList.add('active');
