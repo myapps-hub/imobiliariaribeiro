@@ -139,13 +139,13 @@
     color: #e2e8f0;
   }
 
-  .filter-bar {
+    .filter-bar {
     background: #fff;
     padding: 14px;
     border-radius: 8px;
     box-shadow: 0 6px 20px rgba(0,0,0,0.18);
     display: grid;
-    grid-template-columns: 1fr 1fr 1.5fr auto;
+    grid-template-columns: 1fr 1fr 1fr 1.3fr auto;
     gap: 10px;
     text-align: left;
   }
@@ -702,12 +702,17 @@
     <div class="hero-content">
       <h2 id="hero-titulo">Encontre o imóvel ideal para você</h2>
       <p id="hero-subtitulo">Casas, lotes, apartamentos, chácaras e fazendas com atendimento direto.</p>
-      <div class="filter-bar">
+      
+      
+      carregarVitrineNuvem()     
         <select id="filtro-finalidade" onchange="renderizarVitrine()">
           <option value="">Todas as Finalidades</option>
           <option value="Venda">Venda</option>
           <option value="Aluguel">Aluguel / Locação</option>
           <option value="Arrendamento">Arrendamento</option>
+        </select>
+        <select id="filtro-cidade" onchange="renderizarVitrine()">
+          <option value="">Todas as Cidades</option>
         </select>
         <select id="filtro-tipo" onchange="renderizarVitrine()">
           <option value="">Todos os Tipos</option>
@@ -1156,7 +1161,15 @@
         imoveisLista.push({ docId: d.id, ...d.data() });
       });
       imoveisLista.sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
-
+  function atualizarFiltroCidades() {
+    const sel = document.getElementById('filtro-cidade');
+    if (!sel) return;
+    const valorAtual = sel.value;
+    const cidadesUnicas = [...new Set(imoveisLista.map(im => (im.cidade || '').trim()).filter(Boolean))].sort();
+    sel.innerHTML = '<option value="">Todas as Cidades</option>' +
+      cidadesUnicas.map(c => `<option value="${c}">${c}</option>`).join('');
+    if (cidadesUnicas.includes(valorAtual)) sel.value = valorAtual;
+  }
       renderizarVitrine();
       if (imovelInicialId) {
         const alvoImovel = imovelInicialId;
@@ -1340,9 +1353,11 @@
   window.renderizarVitrine = function() {
     const fFin = document.getElementById('filtro-finalidade').value;
     const fTipo = document.getElementById('filtro-tipo').value;
+    const fCidade = document.getElementById('filtro-cidade').value;
     const fBusca = document.getElementById('filtro-busca').value.toLowerCase().trim();
 
     const filtrados = imoveisLista.filter(im => {
+      if (fCidade && (im.cidade || '').trim() !== fCidade) return false;
       if (fFin && im.finalidade !== fFin) return false;
       if (fTipo && im.tipo !== fTipo) return false;
       if (fBusca) {
