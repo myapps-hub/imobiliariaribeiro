@@ -1004,10 +1004,10 @@
 </div>
 
 <script type="module">
-  const cdn = 'https://' + 'https://gstatic.com';
-  const { initializeApp } = await import(cdn + 'firebase-app.js');
-  const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = await import(cdn + 'firebase-auth.js');
-  const { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, query, where } = await import(cdn + 'firebase-firestore.js');
+  const baseUrl = 'https://' + 'www.gstatic' + '.com/firebasejs/10.12.2/';
+  const { initializeApp } = await import(baseUrl + 'firebase-app.js');
+  const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } = await import(baseUrl + 'firebase-auth.js');
+  const { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, query, where } = await import(baseUrl + 'firebase-firestore.js');
 
   const firebaseConfig = {
     apiKey: "AIzaSyD1tn-Yar0N8CkUUyGiP-xiAVAc6IZdHos",
@@ -1021,7 +1021,7 @@
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
-  
+
   const PLACEHOLDER_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='600' height='400'><rect width='100%' height='100%' fill='%23cbd5e1'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='22' fill='%23475569'>Sem Foto Cadastrada</text></svg>";
   const DEFAULT_BANNER = "https://unsplash.com";
 
