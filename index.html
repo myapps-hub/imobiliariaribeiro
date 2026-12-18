@@ -621,6 +621,61 @@
     .mobile-editor-tabs { display: flex; }
     .hide-on-mobile { display: none !important; }
   }
+
+  /* ZOOM DE FOTO EM TELA CHEIA (LIGHTBOX) */
+  .lightbox-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 16px;
+  }
+  .lightbox-modal.open { display: flex; }
+  .lightbox-modal img {
+    max-width: 95vw;
+    max-height: 82vh;
+    object-fit: contain;
+    border-radius: 6px;
+  }
+  .lightbox-close {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    background: #dc2626;
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+  }
+
+  /* BOTÃO FLUTUANTE DO WHATSAPP */
+  .whats-float {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #25d366;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+    z-index: 150;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s;
+  }
+  .whats-float:hover { transform: scale(1.05); }
+  .carousel-main img { cursor: zoom-in; }
 </style>
 </head>
 <body>
@@ -683,12 +738,16 @@
     <div class="detail-box">
       <div class="detail-top-bar">
         <button class="btn btn-dark" onclick="irParaVitrine()">← Voltar para outros anúncios</button>
-        <button class="btn btn-primary btn-sm" id="btn-detalhe-editar" style="display:none;">✏️ Editar este anúncio</button>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" onclick="compartilharImovelAtual()">📤 Compartilhar Imóvel</button>
+          <button class="btn btn-primary btn-sm" id="btn-detalhe-editar" style="display:none;">✏️ Editar este anúncio</button>
+        </div>
       </div>
+
       <div class="detail-hero-grid">
         <div>
           <div class="carousel-main">
-            <img id="det-foto-principal" src="" alt="Foto do imóvel">
+            <img id="det-foto-principal" src="" alt="Foto do imóvel" onclick="abrirLightbox()" title="Clique para ampliar">
             <button class="carousel-arrow arrow-prev" onclick="mudarFotoCarrossel(-1)">‹</button>
             <button class="carousel-arrow arrow-next" onclick="mudarFotoCarrossel(1)">›</button>
             <span class="photo-counter" id="det-foto-contador">1 / 1</span>
@@ -1003,6 +1062,16 @@
   </div>
 </div>
 
+<div class="lightbox-modal" id="lightbox-modal" onclick="if(event.target===this) fecharLightbox()">
+  <button class="lightbox-close" onclick="fecharLightbox()">✕ Fechar</button>
+  <button class="carousel-arrow arrow-prev" onclick="mudarFotoCarrossel(-1)">‹</button>
+  <img id="lightbox-img" src="" alt="Foto ampliada">
+  <button class="carousel-arrow arrow-next" onclick="mudarFotoCarrossel(1)">›</button>
+  <div style="color:#fff; margin-top:10px; font-size:13px;" id="lightbox-counter">1 / 1</div>
+</div>
+
+<a id="whats-float-btn" href="#" target="_blank" class="whats-float">💬 WhatsApp</a>
+
 <script type="module">
   const baseUrl = 'https://' + 'www.gstatic' + '.com/firebasejs/10.12.2/';
   const { initializeApp } = await import(baseUrl + 'firebase-app.js');
@@ -1027,7 +1096,10 @@
 
   let usuarioAtual = null;
   let modoAuth = 'login';
-  let vitrineOwnerId = new URLSearchParams(window.location.search).get('c') || '';
+    const urlParams = new URLSearchParams(window.location.search);
+  let vitrineOwnerId = urlParams.get('c') || 'Nh8GD0FUfLRxThstkugyVe85qd33';
+  let imovelInicialId = urlParams.get('i') || '';
+  let imovelAbertoId = '';
   let configAtual = {
     nome: "Vitrine Imobiliária",
     creci: "Atendimento Direto",
@@ -1086,6 +1158,11 @@
       imoveisLista.sort((a, b) => (b.criadoEm || 0) - (a.criadoEm || 0));
 
       renderizarVitrine();
+      if (imovelInicialId) {
+        const alvoImovel = imovelInicialId;
+        imovelInicialId = '';
+        abrirDetalhesImovel(alvoImovel);
+      }
       if (usuarioAtual) renderizarPastas();
     } catch (err) {
       console.error("Erro ao carregar nuvem:", err);
@@ -1172,6 +1249,14 @@
       logoEl.style.display = 'none';
     }
     document.getElementById('hero-banner').style.backgroundImage = `url('${configAtual.banner || DEFAULT_BANNER}')`;
+    const floatBtn = document.getElementById('whats-float-btn');
+    const telFloat = (configAtual.whats || '').replace(/\D/g, '');
+    if (telFloat) {
+      floatBtn.href = 'https://' + 'wa.me/55' + telFloat + '?text=' + encodeURIComponent('Olá! Vi seu site de imóveis e gostaria de atendimento.');
+      floatBtn.style.display = 'inline-flex';
+    } else {
+      floatBtn.style.display = 'none';
+    }
   }
 
   window.abrirModalConfig = function() {
@@ -1287,6 +1372,7 @@
       const card = document.createElement('div');
       card.className = 'imovel-card';
       card.onclick = () => abrirDetalhesImovel(im.docId);
+    
       card.innerHTML = `
         <div class="card-img-wrap">
           <img src="${capa}" alt="${im.titulo}">
@@ -1311,6 +1397,7 @@
   };
 
   window.abrirDetalhesImovel = function(docId) {
+    imovelAbertoId = docId;
     const im = imoveisLista.find(x => x.docId === docId);
     if (!im) return;
 
@@ -1365,6 +1452,8 @@
   function atualizarCarrosselUI() {
     document.getElementById('det-foto-principal').src = carrosselFotos[carrosselIdx];
     document.getElementById('det-foto-contador').textContent = `${carrosselIdx + 1} / ${carrosselFotos.length}`;
+    document.getElementById('lightbox-img').src = carrosselFotos[carrosselIdx];
+    document.getElementById('lightbox-counter').textContent = `${carrosselIdx + 1} / ${carrosselFotos.length}`;
 
     const strip = document.getElementById('det-miniaturas');
     strip.innerHTML = '';
@@ -1688,6 +1777,27 @@
     };
     reader.readAsText(file);
     event.target.value = '';
+  };
+  window.abrirLightbox = function() {
+    document.getElementById('lightbox-img').src = carrosselFotos[carrosselIdx];
+    document.getElementById('lightbox-counter').textContent = `${carrosselIdx + 1} / ${carrosselFotos.length}`;
+    document.getElementById('lightbox-modal').classList.add('open');
+  };
+
+  window.fecharLightbox = function() {
+    document.getElementById('lightbox-modal').classList.remove('open');
+  };
+
+  window.compartilharImovelAtual = function() {
+    if (!imovelAbertoId) return;
+    const base = window.location.href.split('?')[0];
+    const dono = vitrineOwnerId || 'Nh8GD0FUfLRxThstkugyVe85qd33';
+    const linkImovel = base + '?c=' + dono + '&i=' + imovelAbertoId;
+    navigator.clipboard.writeText(linkImovel).then(() => {
+      alert("✅ Link direto deste imóvel copiado!\n\nCole no WhatsApp para enviar ao cliente:\n" + linkImovel);
+    }).catch(() => {
+      prompt("Copie o link direto deste imóvel:", linkImovel);
+    });
   };
 </script>
 </body>
