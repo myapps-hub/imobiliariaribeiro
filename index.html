@@ -1,0 +1,1508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vitrine Imobiliária — Sistema de Anúncios</title>
+<style>
+  :root {
+    --primary: #1b365d;
+    --primary-dark: #102442;
+    --accent: #16a34a;
+    --accent-hover: #15803d;
+    --bg: #f1f5f9;
+    --card-bg: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  header.topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 10px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+  .brand img {
+    max-height: 46px;
+    max-width: 150px;
+    object-fit: contain;
+    background: #fff;
+    padding: 3px 6px;
+    border-radius: 5px;
+    display: none;
+  }
+  .brand-text h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .brand-text span {
+    font-size: 12px;
+    color: #cbd5e1;
+    display: block;
+  }
+
+  .nav-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.15s;
+    text-decoration: none;
+  }
+  .btn-primary { background: #0284c7; color: #fff; }
+  .btn-primary:hover { background: #0369a1; }
+  .btn-success { background: var(--accent); color: #fff; }
+  .btn-success:hover { background: var(--accent-hover); }
+  .btn-light { background: #fff; color: var(--primary); }
+  .btn-light:hover { background: #e2e8f0; }
+  .btn-dark { background: #334155; color: #fff; }
+  .btn-dark:hover { background: #1e293b; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+
+  .hero-banner {
+    position: relative;
+    min-height: 250px;
+    background-color: var(--primary-dark);
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: #fff;
+    padding: 36px 20px;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(15, 23, 42, 0.62), rgba(15, 23, 42, 0.72));
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 820px;
+    width: 100%;
+  }
+  .hero-content h2 {
+    margin: 0 0 8px 0;
+    font-size: 26px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+  .hero-content p {
+    margin: 0 0 20px 0;
+    font-size: 15px;
+    color: #e2e8f0;
+  }
+
+  .filter-bar {
+    background: #fff;
+    padding: 14px;
+    border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.5fr auto;
+    gap: 10px;
+    text-align: left;
+  }
+  .filter-bar select, .filter-bar input {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 13.5px;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+
+  .grid-imoveis {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 20px;
+  }
+  .imovel-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: transform 0.18s, box-shadow 0.18s;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+  .imovel-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
+  .card-img-wrap {
+    position: relative;
+    height: 200px;
+    background: #cbd5e1;
+  }
+  .card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .badge-tipo {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .badge-cod {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(15, 23, 42, 0.8);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 4px;
+  }
+  .badge-status {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .card-body {
+    padding: 14px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+    color: var(--primary);
+  }
+  .card-loc {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .card-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: #334155;
+    background: #f8fafc;
+    padding: 7px 9px;
+    border-radius: 5px;
+    margin-bottom: 12px;
+  }
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 10px;
+  }
+  .card-price {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .detail-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  }
+  .detail-top-bar {
+    background: #e2e8f0;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .detail-hero-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    background: #1e293b;
+    color: #fff;
+  }
+  .carousel-main {
+    position: relative;
+    height: 380px;
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .carousel-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    border: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .carousel-arrow:hover { background: rgba(0,0,0,0.85); }
+  .arrow-prev { left: 12px; }
+  .arrow-next { right: 12px; }
+  .photo-counter {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 12px;
+  }
+
+  .detail-summary-panel {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .detail-summary-panel h2 {
+    margin: 0 0 12px 0;
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .detail-price-tag {
+    background: #fff;
+    color: var(--primary);
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin: 12px 0;
+  }
+  .detail-price-tag small { display: block; font-size: 12px; color: var(--muted); }
+  .detail-price-tag strong { font-size: 24px; color: var(--accent); }
+
+  .thumbs-strip {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    background: #0f172a;
+    overflow-x: auto;
+  }
+  .thumbs-strip img {
+    width: 84px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.6;
+    border: 2px solid transparent;
+    flex-shrink: 0;
+  }
+  .thumbs-strip img.active-thumb {
+    opacity: 1;
+    border-color: #38bdf8;
+  }
+
+  .detail-specs-bar {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13.5px;
+  }
+  .detail-content {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 24px;
+  }
+  .info-block h3 {
+    margin: 0 0 10px 0;
+    font-size: 15px;
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 5px;
+    text-transform: uppercase;
+  }
+  .info-block p {
+    white-space: pre-wrap;
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  .dim-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .dim-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+  }
+  .dim-table td:first-child {
+    font-weight: 600;
+    background: #f8fafc;
+    width: 45%;
+  }
+
+  .corretor-header {
+    background: #fff;
+    padding: 16px 20px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .folder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 16px;
+  }
+  .folder-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary);
+    border-radius: 7px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .folder-card-top {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .folder-card-top img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 5px;
+    background: #e2e8f0;
+    flex-shrink: 0;
+  }
+  .folder-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-top: 1px solid #f1f5f9;
+    padding-top: 8px;
+  }
+
+  .editor-layout {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+  }
+  .editor-form-col {
+    width: 48%;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .editor-preview-col {
+    width: 52%;
+    position: sticky;
+    top: 76px;
+  }
+  .mobile-editor-tabs {
+    display: none;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mobile-editor-tabs button {
+    flex: 1;
+    padding: 10px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+  }
+  .mobile-editor-tabs button.active-tab {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .form-group { margin-bottom: 11px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #334155;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  fieldset {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 14px;
+    background: #f8fafc;
+  }
+  legend {
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--primary);
+    padding: 0 6px;
+    text-transform: uppercase;
+  }
+
+  .photo-manager-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .photo-thumb-item {
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 5px;
+    padding: 4px;
+    text-align: center;
+  }
+  .photo-thumb-item img {
+    width: 100%;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 3px;
+  }
+  .photo-thumb-btns {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    gap: 3px;
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff;
+    width: 100%;
+    max-width: 520px;
+    border-radius: 8px;
+    padding: 20px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  @media (max-width: 900px) {
+    .filter-bar { grid-template-columns: 1fr; }
+    .detail-hero-grid { grid-template-columns: 1fr; }
+    .carousel-main { height: 260px; }
+    .detail-content { grid-template-columns: 1fr; }
+    .editor-layout { flex-direction: column; }
+    .editor-form-col, .editor-preview-col { width: 100%; position: static; }
+    .mobile-editor-tabs { display: flex; }
+    .hide-on-mobile { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand" onclick="irParaVitrine()">
+    <img id="hdr-logo" src="" alt="Logomarca">
+    <div class="brand-text">
+      <h1 id="hdr-nome">Imobiliária & Corretor</h1>
+      <span id="hdr-subtitulo">CRECI • Atendimento: (43) 99999-9999</span>
+    </div>
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-light" onclick="irParaVitrine()">🏠 Vitrine Pública</button>
+    <button class="btn btn-primary" onclick="irParaPainel()">📁 Meus Imóveis (Pastas)</button>
+    <button class="btn btn-dark" onclick="abrirModalConfig()">⚙️ Personalizar Site</button>
+  </div>
+</header>
+
+<section id="view-vitrine" class="view-section active">
+  <div class="hero-banner" id="hero-banner">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h2 id="hero-titulo">Encontre o imóvel ideal para você</h2>
+      <p id="hero-subtitulo">Casas, lotes, apartamentos, chácaras e fazendas com atendimento direto.</p>
+      <div class="filter-bar">
+        <select id="filtro-finalidade" onchange="renderizarVitrine()">
+          <option value="">Todas as Finalidades</option>
+          <option value="Venda">Venda</option>
+          <option value="Aluguel">Aluguel / Locação</option>
+          <option value="Arrendamento">Arrendamento</option>
+        </select>
+        <select id="filtro-tipo" onchange="renderizarVitrine()">
+          <option value="">Todos os Tipos</option>
+          <option value="Casa">Casa</option>
+          <option value="Terreno / Lote">Terreno / Lote</option>
+          <option value="Apartamento">Apartamento</option>
+          <option value="Chácara">Chácara</option>
+          <option value="Sítio">Sítio</option>
+          <option value="Fazenda">Fazenda</option>
+          <option value="Loja / Comercial">Loja / Comercial</option>
+          <option value="Barracão / Galpão">Barracão / Galpão</option>
+        </select>
+        <input type="text" id="filtro-busca" placeholder="Buscar por bairro, cidade, código..." oninput="renderizarVitrine()">
+        <button class="btn btn-success" onclick="renderizarVitrine()">🔍 Filtrar</button>
+      </div>
+    </div>
+  </div>
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <strong id="contador-imoveis" style="color:var(--primary);">0 imóveis disponíveis</strong>
+      <button class="btn btn-primary btn-sm" onclick="novoImovel()">+ Cadastrar Novo Imóvel</button>
+    </div>
+    <div class="grid-imoveis" id="lista-vitrine"></div>
+  </div>
+</section>
+
+<section id="view-detalhes" class="view-section">
+  <div class="container">
+    <div class="detail-box">
+      <div class="detail-top-bar">
+        <button class="btn btn-dark" onclick="irParaVitrine()">← Voltar para outros anúncios</button>
+        <button class="btn btn-primary btn-sm" id="btn-detalhe-editar">✏️ Editar este anúncio</button>
+      </div>
+      <div class="detail-hero-grid">
+        <div>
+          <div class="carousel-main">
+            <img id="det-foto-principal" src="" alt="Foto do imóvel">
+            <button class="carousel-arrow arrow-prev" onclick="mudarFotoCarrossel(-1)">‹</button>
+            <button class="carousel-arrow arrow-next" onclick="mudarFotoCarrossel(1)">›</button>
+            <span class="photo-counter" id="det-foto-contador">1 / 1</span>
+          </div>
+          <div class="thumbs-strip" id="det-miniaturas"></div>
+        </div>
+        <div class="detail-summary-panel">
+          <div>
+            <span class="badge-tipo" style="position:static; display:inline-block; margin-bottom:8px;" id="det-badge-tipo">TERRENO / LOTE — VENDA</span>
+            <h2 id="det-titulo">Título do Imóvel</h2>
+            <p style="margin:6px 0; color:#cbd5e1; font-size:14px;" id="det-endereco-resumo">Endereço / Bairro / Cidade</p>
+          </div>
+          <div>
+            <div class="detail-price-tag">
+              <small id="det-cod-label">Código: COD-001</small>
+              <strong id="det-valor">R$ 0,00</strong>
+            </div>
+            <a id="det-btn-whats" href="#" target="_blank" class="btn btn-success" style="width:100%; justify-content:center; padding:12px; font-size:15px;">
+              💬 Falar no WhatsApp sobre este imóvel
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="detail-specs-bar" id="det-barra-rapida"></div>
+      <div class="detail-content">
+        <div class="info-block">
+          <h3>Descrição e Divisão Interna</h3>
+          <p id="det-descricao">—</p>
+        </div>
+        <div class="info-block">
+          <h3>Dimensões e Ficha Técnica</h3>
+          <table class="dim-table" id="det-tabela-dimensoes"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="view-painel" class="view-section">
+  <div class="container">
+    <div class="corretor-header">
+      <div>
+        <h2 style="margin:0; font-size:18px; color:var(--primary);">📁 Pastas de Imóveis Cadastrados</h2>
+        <small style="color:var(--muted);">Gerencie seus anúncios e salve seu arquivo de backup (.JSON) para segurança.</small>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button class="btn btn-success" onclick="novoImovel()">+ Nova Pasta de Imóvel</button>
+        <button class="btn btn-primary" onclick="exportarBackupJSON()">💾 Salvar Backup (.JSON)</button>
+        <button class="btn btn-dark" onclick="document.getElementById('input-import-json').click()">📂 Abrir Backup (.JSON)</button>
+        <input type="file" id="input-import-json" accept=".json" style="display:none" onchange="importarBackupJSON(event)">
+      </div>
+    </div>
+    <div class="folder-grid" id="lista-pastas"></div>
+  </div>
+</section>
+
+<section id="view-editor" class="view-section">
+  <div class="container" style="max-width:1360px;">
+    <div class="corretor-header" style="padding:12px 16px;">
+      <strong style="color:var(--primary); font-size:15px;" id="editor-titulo-modo">📝 Editando Pasta do Imóvel</strong>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-dark" onclick="irParaPainel()">Cancelar / Voltar</button>
+        <button class="btn btn-success" onclick="salvarImovelAtual()">✅ Salvar Imóvel na Vitrine</button>
+      </div>
+    </div>
+
+    <div class="mobile-editor-tabs">
+      <button type="button" id="tab-btn-form" class="active-tab" onclick="alternarAbaMobile('form')">✏️ Preencher Dados</button>
+      <button type="button" id="tab-btn-prev" onclick="alternarAbaMobile('prev')">👁️ Ver Como Ficará</button>
+    </div>
+
+    <div class="editor-layout">
+      <div class="editor-form-col" id="col-form">
+        <fieldset>
+          <legend>1. Pasta e Classificação</legend>
+          <div class="grid-3">
+            <div class="form-group">
+              <label>Código / Ref.</label>
+              <input type="text" id="ed-codigo" placeholder="COD 01" oninput="atualizarPreviewEditor()">
+            </div>
+            <div class="form-group">
+              <label>Finalidade</label>
+              <select id="ed-finalidade" onchange="atualizarPreviewEditor()">
+                <option value="Venda">Venda</option>
+                <option value="Aluguel">Aluguel</option>
+                <option value="Arrendamento">Arrendamento</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tipo de Imóvel</label>
+              <select id="ed-tipo" onchange="atualizarPreviewEditor()">
+                <option value="Casa">Casa</option>
+                <option value="Terreno / Lote">Terreno / Lote</option>
+                <option value="Apartamento">Apartamento</option>
+                <option value="Chácara">Chácara</option>
+                <option value="Sítio">Sítio</option>
+                <option value="Fazenda">Fazenda</option>
+                <option value="Loja / Comercial">Loja / Comercial</option>
+                <option value="Barracão / Galpão">Barracão / Galpão</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Valor do Imóvel (R$)</label>
+              <input type="number" step="0.01" id="ed-valor" placeholder="150000.00" oninput="atualizarPreviewEditor()">
+            </div>
+            <div class="form-group">
+              <label>Situação do Anúncio</label>
+              <select id="ed-status" onchange="atualizarPreviewEditor()">
+                <option value="Disponível">Disponível</option>
+                <option value="Vendido">Vendido</option>
+                <option value="Alugado">Alugado</option>
+                <option value="Reservado">Reservado</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Título do Anúncio</label>
+            <input type="text" id="ed-titulo" placeholder="Ex: Terreno amplo no Jardim Santa Crescência" oninput="atualizarPreviewEditor()">
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Localização Completa</legend>
+          <div class="form-group">
+            <label>Endereço (Rua, Número, Estrada ou Localidade)</label>
+            <input type="text" id="ed-endereco" placeholder="Ex: Rua Salvador Biembengut" oninput="atualizarPreviewEditor()">
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Bairro / Distrito</label>
+              <input type="text" id="ed-bairro" placeholder="Ex: Jardim Santa Crescência" oninput="atualizarPreviewEditor()">
+            </div>
+            <div class="form-group">
+              <label>Cidade / UF</label>
+              <input type="text" id="ed-cidade" value="Santo Antônio da Platina / PR" oninput="atualizarPreviewEditor()">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Dimensões e Divisão Interna</legend>
+          <div class="grid-3">
+            <div class="form-group">
+              <label>Área Total / Terreno</label>
+              <input type="text" id="ed-area-terreno" placeholder="Ex: 399,00 m² ou 10 ha" oninput="atualizarPreviewEditor()">
+            </div>
+            <div class="form-group">
+              <label>Área Construída (m²)</label>
+              <input type="text" id="ed-area-construida" placeholder="Ex: 145,00 m²" oninput="atualizarPreviewEditor()">
+            </div>
+            <div class="form-group">
+              <label>Frente × Fundos / Lat.</label>
+              <input type="text" id="ed-medidas" placeholder="Ex: 14,00m x 28,50m" oninput="atualizarPreviewEditor()">
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px;">
+            <div class="form-group">
+              <label>Quartos</label>
+              <input type="number" id="ed-quartos" placeholder="0" oninput="atualizarPreviewEditor()">
+            </div>
+            <div class="form-group">
+              <label>Suítes</label>
+              <input type="number" id="ed-suites" placeholder="0" oninput="atualizarPreviewEditor()">
+            </div>
+            <div class="form-group">
+              <label>Banheiros</label>
+              <input type="number" id="ed-banheiros" placeholder="0" oninput="atualizarPreviewEditor()">
+            </div>
+            <div class="form-group">
+              <label>Vagas Gar.</label>
+              <input type="number" id="ed-vagas" placeholder="0" oninput="atualizarPreviewEditor()">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Descrição Detalhada e Divisão Interna</label>
+            <textarea id="ed-descricao" rows="4" placeholder="Descreva cômodos, acabamentos, benfeitorias rurais, etc." oninput="atualizarPreviewEditor()"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>4. Contato e Fotos do Imóvel</legend>
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Nome do Corretor / Responsável</label>
+              <input type="text" id="ed-corretor" placeholder="Ex: João Silva - CRECI 12345" oninput="atualizarPreviewEditor()">
+            </div>
+            <div class="form-group">
+              <label>WhatsApp para Contato (com DDD)</label>
+              <input type="text" id="ed-telefone" placeholder="43999999999" oninput="atualizarPreviewEditor()">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Adicionar Fotos (A 1ª marcada com ★ será a capa)</label>
+            <input type="file" id="ed-fotos-input" accept="image/*" multiple onchange="carregarFotosEditor(event)">
+            <div class="photo-manager-list" id="ed-lista-fotos"></div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="editor-preview-col hide-on-mobile" id="col-prev">
+        <div style="background:var(--primary); color:#fff; padding:8px 14px; border-radius:8px 8px 0 0; font-size:12.5px; font-weight:700;">
+          👁️ PRÉ-VISUALIZAÇÃO AO VIVO (COMO O CLIENTE VERÁ)
+        </div>
+        <div style="background:#fff; border:1px solid var(--border); border-top:none; border-radius:0 0 8px 8px; padding:16px;">
+          <div style="font-size:11px; color:var(--muted); margin-bottom:6px; font-weight:700;">1. CARTÃO NA VITRINE INICIAL:</div>
+          <div class="imovel-card" style="max-width:340px; margin-bottom:18px; cursor:default;">
+            <div class="card-img-wrap" style="height:170px;">
+              <img id="pv-card-img" src="" alt="Capa">
+              <span class="badge-tipo" id="pv-card-tipo">CASA</span>
+              <span class="badge-cod" id="pv-card-cod">COD 01</span>
+            </div>
+            <div class="card-body">
+              <div>
+                <h4 class="card-title" id="pv-card-titulo">Título do Imóvel</h4>
+                <div class="card-loc" id="pv-card-loc">Bairro • Cidade</div>
+                <div class="card-specs" id="pv-card-specs">Área: —</div>
+              </div>
+              <div class="card-footer">
+                <span class="card-price" id="pv-card-valor">R$ 0,00</span>
+                <span style="font-size:12px; color:var(--primary); font-weight:700;">Ver detalhes →</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="font-size:11px; color:var(--muted); margin-bottom:6px; font-weight:700;">2. FICHA INTERNA DO ANÚNCIO:</div>
+          <div style="border:1px solid var(--border); border-radius:6px; padding:12px; background:#f8fafc;">
+            <strong style="color:var(--primary); font-size:15px;" id="pv-det-titulo">Título</strong>
+            <div style="font-size:12.5px; color:var(--muted); margin:4px 0 8px 0;" id="pv-det-end">Endereço completo</div>
+            <div style="font-size:18px; font-weight:800; color:var(--accent); margin-bottom:8px;" id="pv-det-valor">R$ 0,00</div>
+            <div style="font-size:12.5px; background:#fff; padding:8px; border-radius:4px; border:1px solid #e2e8f0; margin-bottom:8px;" id="pv-det-dims">Dimensões</div>
+            <div style="font-size:12.5px; white-space:pre-wrap;" id="pv-det-desc">Descrição</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal-backdrop" id="modal-config">
+  <div class="modal-card">
+    <h3 style="margin-top:0; color:var(--primary);">⚙️ Personalizar Aparência do Site</h3>
+    <p style="font-size:12.5px; color:var(--muted);">Altere a logomarca, a foto de fundo da página inicial e seus dados de contato. Tudo é salvo junto no seu backup JSON.</p>
+
+    <div class="form-group">
+      <label>Nome da Imobiliária ou Corretor</label>
+      <input type="text" id="cfg-nome" placeholder="Ex: Gândara & Oliveira Imóveis">
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>CRECI / Subtítulo</label>
+        <input type="text" id="cfg-creci" placeholder="Ex: CRECI J-04504">
+      </div>
+      <div class="form-group">
+        <label>WhatsApp Padrão (com DDD)</label>
+        <input type="text" id="cfg-whats" placeholder="43996676424">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Título da Capa (Banner Inicial)</label>
+      <input type="text" id="cfg-hero-titulo" placeholder="Encontre o imóvel ideal para você">
+    </div>
+
+    <div class="form-group">
+      <label>Logomarca (Buscar imagem no celular/PC)</label>
+      <input type="file" accept="image/*" onchange="alterarImagemConfig(event, 'logo')">
+      <button type="button" class="btn btn-danger btn-sm" style="margin-top:5px;" onclick="removerImagemConfig('logo')">Remover Logo</button>
+    </div>
+
+    <div class="form-group">
+      <label>Foto de Fundo da Página Inicial (Banner)</label>
+      <input type="file" accept="image/*" onchange="alterarImagemConfig(event, 'banner')">
+      <button type="button" class="btn btn-danger btn-sm" style="margin-top:5px;" onclick="removerImagemConfig('banner')">Remover Foto de Fundo</button>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+      <button class="btn btn-dark" onclick="fecharModalConfig()">Cancelar</button>
+      <button class="btn btn-success" onclick="salvarConfiguracoes()">💾 Aplicar e Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'vitrine_imobiliaria_v1';
+  const PLACEHOLDER_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='600' height='400'><rect width='100%' height='100%' fill='%23cbd5e1'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='22' fill='%23475569'>Sem Foto Cadastrada</text></svg>";
+  const DEFAULT_BANNER = "https://unsplash.com";
+
+  let appData = {
+    config: {
+      nome: "Portal Imobiliário",
+      creci: "CRECI • Atendimento Direto",
+      whats: "43999999999",
+      heroTitulo: "Encontre o imóvel ideal para você",
+      logo: "",
+      banner: DEFAULT_BANNER
+    },
+    imoveis: []
+  };
+
+  let editandoId = null;
+  let fotosTemp = [];
+  let carrosselFotos = [];
+  let carrosselIdx = 0;
+
+    window.onload = () => {
+    carregarDoLocalStorage();
+    aplicarConfigVisual();
+    renderizarVitrine();
+  };
+
+  function carregarDoLocalStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.config) appData.config = { ...appData.config, ...parsed.config };
+        if (Array.isArray(parsed.imoveis)) appData.imoveis = parsed.imoveis;
+      }
+    } catch (e) {
+      console.error("Erro ao ler dados locais:", e);
+    }
+  }
+
+  function salvarNoLocalStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    } catch (e) {
+      alert("Atenção: Limite de memória do navegador atingido pelas fotos. Clique em 'Salvar Backup (.JSON)' para garantir seus registros!");
+    }
+  }
+
+  function mostrarTela(idTela) {
+    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(idTela).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function irParaVitrine() {
+    renderizarVitrine();
+    mostrarTela('view-vitrine');
+  }
+
+  function irParaPainel() {
+    renderizarPastas();
+    mostrarTela('view-painel');
+  }
+
+  function aplicarConfigVisual() {
+    const c = appData.config;
+    document.getElementById('hdr-nome').textContent = c.nome || "Portal Imobiliário";
+    document.getElementById('hdr-subtitulo').textContent = `${c.creci || ''} ${c.whats ? '• WhatsApp: ' + c.whats : ''}`;
+    document.getElementById('hero-titulo').textContent = c.heroTitulo || "Encontre o imóvel ideal para você";
+
+    const logoEl = document.getElementById('hdr-logo');
+    if (c.logo) {
+      logoEl.src = c.logo;
+      logoEl.style.display = 'block';
+    } else {
+      logoEl.style.display = 'none';
+    }
+
+    const bannerEl = document.getElementById('hero-banner');
+    bannerEl.style.backgroundImage = `url('${c.banner || DEFAULT_BANNER}')`;
+  }
+
+  function abrirModalConfig() {
+    const c = appData.config;
+    document.getElementById('cfg-nome').value = c.nome || '';
+    document.getElementById('cfg-creci').value = c.creci || '';
+    document.getElementById('cfg-whats').value = c.whats || '';
+    document.getElementById('cfg-hero-titulo').value = c.heroTitulo || '';
+    document.getElementById('modal-config').classList.add('open');
+  }
+
+  function fecharModalConfig() {
+    document.getElementById('modal-config').classList.remove('open');
+  }
+
+  function alterarImagemConfig(event, campo) {
+    const file = event.target.files[0];
+    if (!file) return;
+    comprimirImagem(file, 1200, 0.8, (base64) => {
+      appData.config[campo] = base64;
+      aplicarConfigVisual();
+    });
+  }
+
+  function removerImagemConfig(campo) {
+    appData.config[campo] = campo === 'banner' ? DEFAULT_BANNER : '';
+    aplicarConfigVisual();
+  }
+
+  function salvarConfiguracoes() {
+    appData.config.nome = document.getElementById('cfg-nome').value.trim() || "Portal Imobiliário";
+    appData.config.creci = document.getElementById('cfg-creci').value.trim();
+    appData.config.whats = document.getElementById('cfg-whats').value.trim();
+    appData.config.heroTitulo = document.getElementById('cfg-hero-titulo').value.trim();
+    salvarNoLocalStorage();
+    aplicarConfigVisual();
+    fecharModalConfig();
+  }
+
+  function comprimirImagem(file, maxWidth, quality, callback) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let w = img.width;
+        let h = img.height;
+        if (w > maxWidth) {
+          h = Math.round((h * maxWidth) / w);
+          w = maxWidth;
+        }
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        callback(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function formatarMoeda(v) {
+    const num = parseFloat(v) || 0;
+    return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function renderizarVitrine() {
+    const fFin = document.getElementById('filtro-finalidade').value;
+    const fTipo = document.getElementById('filtro-tipo').value;
+    const fBusca = document.getElementById('filtro-busca').value.toLowerCase().trim();
+
+    const filtrados = appData.imoveis.filter(im => {
+      if (fFin && im.finalidade !== fFin) return false;
+      if (fTipo && im.tipo !== fTipo) return false;
+      if (fBusca) {
+        const texto = `${im.codigo} ${im.titulo} ${im.bairro} ${im.cidade} ${im.endereco} ${im.descricao}`.toLowerCase();
+        if (!texto.includes(fBusca)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('contador-imoveis').textContent = `${filtrados.length} imóvel(is) encontrado(s)`;
+    const grid = document.getElementById('lista-vitrine');
+    grid.innerHTML = '';
+
+    if (filtrados.length === 0) {
+      grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:40px; background:#fff; border-radius:8px;">Nenhum imóvel encontrado com esses filtros.</p>`;
+      return;
+    }
+
+    filtrados.forEach(im => {
+      const capa = (im.fotos && im.fotos.length > 0) ? im.fotos[0] : PLACEHOLDER_IMG;
+      let specs = [];
+      if (im.areaTerreno) specs.push(`📐 Terreno: ${im.areaTerreno}`);
+      if (im.areaConstruida) specs.push(`🏠 Área Const.: ${im.areaConstruida}`);
+      if (im.quartos > 0) specs.push(`🛏️ ${im.quartos} quarto(s)`);
+      if (im.vagas > 0) specs.push(`🚗 ${im.vagas} vaga(s)`);
+
+      const card = document.createElement('div');
+      card.className = 'imovel-card';
+      card.onclick = () => abrirDetalhesImovel(im.id);
+      card.innerHTML = `
+        <div class="card-img-wrap">
+          <img src="${capa}" alt="${im.titulo}">
+          <span class="badge-tipo">${im.tipo} • ${im.finalidade}</span>
+          ${im.codigo ? `<span class="badge-cod">${im.codigo}</span>` : ''}
+          ${im.status !== 'Disponível' ? `<span class="badge-status">${im.status.toUpperCase()}</span>` : ''}
+        </div>
+        <div class="card-body">
+          <div>
+            <h3 class="card-title">${im.titulo}</h3>
+            <div class="card-loc">📍 ${[im.bairro, im.cidade].filter(Boolean).join(' — ')}</div>
+            <div class="card-specs">${specs.length ? specs.join(' &nbsp;|&nbsp; ') : 'Clique para ver ficha técnica'}</div>
+          </div>
+          <div class="card-footer">
+            <span class="card-price">${formatarMoeda(im.valor)}</span>
+            <span style="font-size:12.5px; font-weight:700; color:var(--primary);">Ver fotos (${im.fotos ? im.fotos.length : 0}) →</span>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function abrirDetalhesImovel(id) {
+    const im = appData.imoveis.find(x => x.id === id);
+    if (!im) return;
+
+    carrosselFotos = (im.fotos && im.fotos.length > 0) ? im.fotos : [PLACEHOLDER_IMG];
+    carrosselIdx = 0;
+
+    document.getElementById('det-badge-tipo').textContent = `${im.tipo} — ${im.finalidade} (${im.status})`;
+    document.getElementById('det-titulo').textContent = im.titulo;
+    document.getElementById('det-endereco-resumo').textContent = `📍 ${[im.endereco, im.bairro, im.cidade].filter(Boolean).join(' — ')}`;
+    document.getElementById('det-cod-label').textContent = `Código: ${im.codigo || 'N/I'} • Corretor: ${im.corretor || appData.config.nome}`;
+
+    document.getElementById('det-valor').textContent = formatarMoeda(im.valor);
+    document.getElementById('det-descricao').textContent = im.descricao || 'Sem descrição adicional.';
+
+    const tel = (im.telefone || appData.config.whats || '').replace(/\D/g, '');
+    const msg = encodeURIComponent(`Olá! Vi o anúncio "${im.titulo}" (Ref: ${im.codigo || im.id}) e gostaria de mais informações.`);
+    document.getElementById('det-btn-whats').href = tel ? 'https://' + 'wa.me/55' + tel + '?text=' + msg : '#';
+
+
+    let itensBarra = [];
+    if (im.areaTerreno) itensBarra.push(`<strong>Área Total/Terreno:</strong> ${im.areaTerreno}`);
+    if (im.areaConstruida) itensBarra.push(`<strong>Área Construída:</strong> ${im.areaConstruida}`);
+    if (im.quartos > 0) itensBarra.push(`<strong>Quartos:</strong> ${im.quartos} ${im.suites > 0 ? '(' + im.suites + ' suíte)' : ''}`);
+    if (im.banheiros > 0) itensBarra.push(`<strong>Banheiros:</strong> ${im.banheiros}`);
+    if (im.vagas > 0) itensBarra.push(`<strong>Garagem:</strong> ${im.vagas} vaga(s)`);
+    document.getElementById('det-barra-rapida').innerHTML = itensBarra.join(' &nbsp;|&nbsp; ') || 'Consulte detalhes abaixo';
+
+    const linhas = [
+      ['Código', im.codigo || '—'],
+      ['Tipo / Finalidade', `${im.tipo} (${im.finalidade})`],
+      ['Endereço', im.endereco || '—'],
+      ['Bairro', im.bairro || '—'],
+      ['Cidade / UF', im.cidade || '—'],
+      ['Área Total / Terreno', im.areaTerreno || '—'],
+      ['Área Construída', im.areaConstruida || '—'],
+      ['Medidas / Confrontações', im.medidas || '—'],
+      ['Divisão Interna', `${im.quartos || 0} Quartos, ${im.suites || 0} Suítes, ${im.banheiros || 0} Banheiros, ${im.vagas || 0} Vagas`],
+      ['Contato', `${im.corretor || appData.config.nome} ${im.telefone ? '— ' + im.telefone : ''}`]
+    ];
+    document.getElementById('det-tabela-dimensoes').innerHTML = linhas.map(l => `<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join('');
+
+    document.getElementById('btn-detalhe-editar').onclick = () => editarImovel(im.id);
+
+    atualizarCarrosselUI();
+    mostrarTela('view-detalhes');
+  }
+
+  function atualizarCarrosselUI() {
+    document.getElementById('det-foto-principal').src = carrosselFotos[carrosselIdx];
+    document.getElementById('det-foto-contador').textContent = `${carrosselIdx + 1} / ${carrosselFotos.length}`;
+
+    const strip = document.getElementById('det-miniaturas');
+    strip.innerHTML = '';
+    carrosselFotos.forEach((src, i) => {
+      const img = document.createElement('img');
+      img.src = src;
+      if (i === carrosselIdx) img.className = 'active-thumb';
+      img.onclick = () => {
+        carrosselIdx = i;
+        atualizarCarrosselUI();
+      };
+      strip.appendChild(img);
+    });
+  }
+
+  function mudarFotoCarrossel(delta) {
+    if (carrosselFotos.length <= 1) return;
+    carrosselIdx = (carrosselIdx + delta + carrosselFotos.length) % carrosselFotos.length;
+    atualizarCarrosselUI();
+  }
+
+  function renderizarPastas() {
+    const lista = document.getElementById('lista-pastas');
+    lista.innerHTML = '';
+
+    if (appData.imoveis.length === 0) {
+      lista.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:30px; background:#fff; border-radius:8px;">Nenhuma pasta criada ainda. Clique em <strong>"+ Nova Pasta de Imóvel"</strong> para começar.</p>`;
+      return;
+    }
+
+    appData.imoveis.forEach(im => {
+      const capa = (im.fotos && im.fotos.length > 0) ? im.fotos[0] : PLACEHOLDER_IMG;
+      const div = document.createElement('div');
+      div.className = 'folder-card';
+      div.innerHTML = `
+        <div class="folder-card-top">
+          <img src="${capa}" alt="Capa">
+          <div>
+            <span style="font-size:11px; font-weight:700; color:var(--primary); text-transform:uppercase;">📁 ${im.codigo || 'SEM CÓD'} • ${im.tipo}</span>
+            <h4 style="margin:3px 0; font-size:14px;">${im.titulo}</h4>
+            <div style="font-size:13px; font-weight:700; color:var(--accent);">${formatarMoeda(im.valor)} <span style="color:var(--muted); font-weight:400;">(${im.status})</span></div>
+          </div>
+        </div>
+        <div class="folder-actions">
+          <button class="btn btn-primary btn-sm" onclick="editarImovel(${im.id})">✏️ Editar</button>
+          <button class="btn btn-dark btn-sm" onclick="abrirDetalhesImovel(${im.id})">👁️ Ver</button>
+          <button class="btn btn-danger btn-sm" onclick="excluirImovel(${im.id})">🗑️ Excluir</button>
+        </div>
+      `;
+      lista.appendChild(div);
+    });
+  }
+
+  function novoImovel() {
+    editandoId = null;
+    fotosTemp = [];
+    document.getElementById('editor-titulo-modo').textContent = "📁 Nova Pasta de Imóvel";
+    document.getElementById('ed-codigo').value = `COD ${String(appData.imoveis.length + 1).padStart(2, '0')}`;
+    document.getElementById('ed-finalidade').value = "Venda";
+    document.getElementById('ed-tipo').value = "Casa";
+    document.getElementById('ed-valor').value = "";
+    document.getElementById('ed-status').value = "Disponível";
+    document.getElementById('ed-titulo').value = "";
+    document.getElementById('ed-endereco').value = "";
+    document.getElementById('ed-bairro').value = "";
+    document.getElementById('ed-cidade').value = "Santo Antônio da Platina / PR";
+    document.getElementById('ed-area-terreno').value = "";
+    document.getElementById('ed-area-construida').value = "";
+    document.getElementById('ed-medidas').value = "";
+    document.getElementById('ed-quartos').value = "";
+    document.getElementById('ed-suites').value = "";
+    document.getElementById('ed-banheiros').value = "";
+    document.getElementById('ed-vagas').value = "";
+    document.getElementById('ed-descricao').value = "";
+    document.getElementById('ed-corretor').value = appData.config.nome || "";
+    document.getElementById('ed-telefone').value = appData.config.whats || "";
+
+    renderizarFotosEditor();
+    atualizarPreviewEditor();
+    mostrarTela('view-editor');
+  }
+
+  function editarImovel(id) {
+    const im = appData.imoveis.find(x => x.id === id);
+    if (!im) return;
+
+    editandoId = id;
+    fotosTemp = [...(im.fotos || [])];
+    document.getElementById('editor-titulo-modo').textContent = `✏️ Editando Pasta: ${im.codigo || im.titulo}`;
+    document.getElementById('ed-codigo').value = im.codigo || "";
+    document.getElementById('ed-finalidade').value = im.finalidade || "Venda";
+    document.getElementById('ed-tipo').value = im.tipo || "Casa";
+    document.getElementById('ed-valor').value = im.valor || "";
+    document.getElementById('ed-status').value = im.status || "Disponível";
+    document.getElementById('ed-titulo').value = im.titulo || "";
+    document.getElementById('ed-endereco').value = im.endereco || "";
+    document.getElementById('ed-bairro').value = im.bairro || "";
+    document.getElementById('ed-cidade').value = im.cidade || "";
+    document.getElementById('ed-area-terreno').value = im.areaTerreno || "";
+    document.getElementById('ed-area-construida').value = im.areaConstruida || "";
+    document.getElementById('ed-medidas').value = im.medidas || "";
+    document.getElementById('ed-quartos').value = im.quartos || "";
+    document.getElementById('ed-suites').value = im.suites || "";
+    document.getElementById('ed-banheiros').value = im.banheiros || "";
+    document.getElementById('ed-vagas').value = im.vagas || "";
+    document.getElementById('ed-descricao').value = im.descricao || "";
+    document.getElementById('ed-corretor').value = im.corretor || "";
+    document.getElementById('ed-telefone').value = im.telefone || "";
+
+    renderizarFotosEditor();
+    atualizarPreviewEditor();
+    mostrarTela('view-editor');
+  }
+
+  function excluirImovel(id) {
+    const im = appData.imoveis.find(x => x.id === id);
+    if (!im) return;
+    if (!confirm(`⚠️ ATENÇÃO: Tem certeza que deseja EXCLUIR permanentemente a pasta "${im.titulo}"? Esta ação não pode ser desfeita.`)) return;
+
+    appData.imoveis = appData.imoveis.filter(x => x.id !== id);
+    salvarNoLocalStorage();
+    renderizarPastas();
+  }
+
+  function carregarFotosEditor(event) {
+    const files = Array.from(event.target.files);
+    files.forEach(file => {
+      comprimirImagem(file, 900, 0.78, (base64) => {
+        fotosTemp.push(base64);
+        renderizarFotosEditor();
+        atualizarPreviewEditor();
+      });
+    });
+    event.target.value = '';
+  }
+
+  function renderizarFotosEditor() {
+    const box = document.getElementById('ed-lista-fotos');
+    box.innerHTML = '';
+    fotosTemp.forEach((src, idx) => {
+      const item = document.createElement('div');
+      item.className = 'photo-thumb-item';
+      item.innerHTML = `
+        <img src="${src}">
+        <div class="photo-thumb-btns">
+          <button type="button" class="btn btn-primary btn-sm" style="padding:2px 6px;" title="Definir como Capa" onclick="definirCapa(${idx})">${idx === 0 ? '★ Capa' : '☆'}</button>
+          <button type="button" class="btn btn-danger btn-sm" style="padding:2px 6px;" title="Remover foto" onclick="removerFotoEditor(${idx})">✕</button>
+        </div>
+      `;
+      box.appendChild(item);
+    });
+  }
+
+  function definirCapa(idx) {
+    if (idx === 0) return;
+    const [escolhida] = fotosTemp.splice(idx, 1);
+    fotosTemp.unshift(escolhida);
+    renderizarFotosEditor();
+    atualizarPreviewEditor();
+  }
+
+  function removerFotoEditor(idx) {
+    fotosTemp.splice(idx, 1);
+    renderizarFotosEditor();
+    atualizarPreviewEditor();
+  }
+
+  function atualizarPreviewEditor() {
+    const get = id => document.getElementById(id).value.trim();
+
+    const tipo = get('ed-tipo') || 'IMÓVEL';
+    const fin = get('ed-finalidade') || 'Venda';
+    const cod = get('ed-codigo');
+    const titulo = get('ed-titulo') || `${tipo} para ${fin}`;
+    const bairro = get('ed-bairro');
+    const cidade = get('ed-cidade');
+    const end = get('ed-endereco');
+    const valor = parseFloat(get('ed-valor')) || 0;
+    const areaT = get('ed-area-terreno');
+    const areaC = get('ed-area-construida');
+    const med = get('ed-medidas');
+    const q = get('ed-quartos');
+    const desc = get('ed-descricao') || 'A descrição detalhada aparecerá aqui...';
+
+    document.getElementById('pv-card-img').src = fotosTemp[0] || PLACEHOLDER_IMG;
+    document.getElementById('pv-card-tipo').textContent = `${tipo} • ${fin}`;
+    document.getElementById('pv-card-cod').textContent = cod || 'REF';
+    document.getElementById('pv-card-titulo').textContent = titulo;
+    document.getElementById('pv-card-loc').textContent = `📍 ${[bairro, cidade].filter(Boolean).join(' — ') || 'Localização'}`;
+
+    let specs = [];
+    if (areaT) specs.push(`Terreno: ${areaT}`);
+    if (areaC) specs.push(`Const.: ${areaC}`);
+    if (q > 0) specs.push(`${q} quarto(s)`);
+    document.getElementById('pv-card-specs').textContent = specs.join(' | ') || 'Dimensões e detalhes';
+    document.getElementById('pv-card-valor').textContent = formatarMoeda(valor);
+
+    document.getElementById('pv-det-titulo').textContent = titulo;
+    document.getElementById('pv-det-end').textContent = [end, bairro, cidade].filter(Boolean).join(' — ') || 'Endereço não informado';
+    document.getElementById('pv-det-valor').textContent = formatarMoeda(valor);
+    document.getElementById('pv-det-dims').textContent = `Terreno: ${areaT || '—'} | Construída: ${areaC || '—'} | Medidas: ${med || '—'}`;
+    document.getElementById('pv-det-desc').textContent = desc;
+  }
+
+  function salvarImovelAtual() {
+    const get = id => document.getElementById(id).value.trim();
+    const titulo = get('ed-titulo') || `${get('ed-tipo')} para ${get('ed-finalidade')}`;
+
+    const registro = {
+      id: editandoId || Date.now(),
+      codigo: get('ed-codigo'),
+      finalidade: get('ed-finalidade'),
+      tipo: get('ed-tipo'),
+      valor: parseFloat(get('ed-valor')) || 0,
+      status: get('ed-status'),
+      titulo: titulo,
+      endereco: get('ed-endereco'),
+      bairro: get('ed-bairro'),
+      cidade: get('ed-cidade'),
+      areaTerreno: get('ed-area-terreno'),
+      areaConstruida: get('ed-area-construida'),
+      medidas: get('ed-medidas'),
+      quartos: parseInt(get('ed-quartos')) || 0,
+      suites: parseInt(get('ed-suites')) || 0,
+      banheiros: parseInt(get('ed-banheiros')) || 0,
+      vagas: parseInt(get('ed-vagas')) || 0,
+      descricao: get('ed-descricao'),
+      corretor: get('ed-corretor'),
+      telefone: get('ed-telefone'),
+      fotos: [...fotosTemp]
+    };
+
+    if (editandoId) {
+      const idx = appData.imoveis.findIndex(x => x.id === editandoId);
+      if (idx !== -1) appData.imoveis[idx] = registro;
+    } else {
+      appData.imoveis.unshift(registro);
+    }
+
+    salvarNoLocalStorage();
+    alert("✅ Imóvel salvo com sucesso!");
+    irParaPainel();
+  }
+
+  function alternarAbaMobile(aba) {
+    const formCol = document.getElementById('col-form');
+    const prevCol = document.getElementById('col-prev');
+    const btnForm = document.getElementById('tab-btn-form');
+    const btnPrev = document.getElementById('tab-btn-prev');
+
+    if (aba === 'form') {
+      formCol.classList.remove('hide-on-mobile');
+      prevCol.classList.add('hide-on-mobile');
+      btnForm.classList.add('active-tab');
+      btnPrev.classList.remove('active-tab');
+    } else {
+      atualizarPreviewEditor();
+      formCol.classList.add('hide-on-mobile');
+      prevCol.classList.remove('hide-on-mobile');
+      btnPrev.classList.add('active-tab');
+      btnForm.classList.remove('active-tab');
+    }
+  }
+
+  function exportarBackupJSON() {
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const dataStr = new Date().toISOString().split('T')[0];
+    a.download = `Vitrine_Imoveis_Backup_${dataStr}.json`;
+    a.click();
+  }
+
+  function importarBackupJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!imported.imoveis || !Array.isArray(imported.imoveis)) {
+          alert("Arquivo JSON inválido.");
+          return;
+        }
+        if (confirm(`Deseja carregar este backup com ${imported.imoveis.length} imóvel(is)? Os dados atuais na tela serão substituídos pelos do arquivo.`)) {
+          appData = imported;
+          salvarNoLocalStorage();
+          aplicarConfigVisual();
+          renderizarPastas();
+          alert("✅ Backup carregado com sucesso!");
+        }
+      } catch (err) {
+        alert("Erro ao ler o arquivo JSON.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+</script>
+</body>
+</html>
